@@ -1,8 +1,8 @@
 # RANalyzer-SH: multivariate anomaly categorization and operator triage guidance for software-driven 5G Open RAN
 
-Companion code for the paper
+Code for the paper
 
-> M. Y. Selim, "Toward Self-Healing 5G Open RAN: Multivariate Anomaly Categorization and Operator Triage Guidance," submitted to *IEEE Transactions on Network and Service Management* (manuscript TNSM-2026-11616, revised version).
+> M. Y. Selim, "Toward Self-Healing 5G Open RAN: Multivariate Anomaly Categorization and Operator Triage Guidance," submitted to *IEEE Transactions on Network and Service Management.
 
 The code reproduces every number, table, and figure of the paper from the public [RANalyzer dataset](https://github.com/wineslab/RANalyzer-Dataset) of over-the-air (OTA) tests of OpenAirInterface (OAI) releases.
 
