@@ -1,0 +1,22 @@
+{
+ "a3b9db2": {
+  "release_index": 53,
+  "n_tests": 383,
+  "n_alerts": 15,
+  "n_alerts_rho_degraded": 7,
+  "weak_labels": {
+   "RA": 15
+  },
+  "median_msg1_alerts": 1142.0,
+  "median_msg2_alerts": 1104.0,
+  "median_msg3_received_alerts": 2.0,
+  "median_msg1_other_tests": 2.0
+ },
+ "8bf6d5d": {
+  "release_index": 54,
+  "n_tests": 146,
+  "n_alerts": 0,
+  "n_alerts_rho_degraded": 0,
+  "weak_labels": {}
+ }
+}

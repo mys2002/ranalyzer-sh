@@ -1,0 +1,57 @@
+{
+ "n_intervals": 64,
+ "commits_total": 5757,
+ "commits_median": 62.0,
+ "mr_titles_total": 1268,
+ "share_intervals_touching_PHY": 0.96875,
+ "share_intervals_fix_PHY": 0.875,
+ "share_intervals_touching_MAC": 0.953125,
+ "share_intervals_fix_MAC": 0.703125,
+ "share_intervals_touching_RLC/PDCP": 0.703125,
+ "share_intervals_fix_RLC/PDCP": 0.359375,
+ "share_intervals_touching_RRC/NAS": 0.875,
+ "share_intervals_fix_RRC/NAS": 0.703125,
+ "share_intervals_touching_RA": 0.71875,
+ "share_intervals_fix_RA": 0.265625,
+ "T1_table": [
+  [
+   31,
+   3
+  ],
+  [
+   239,
+   47
+  ]
+ ],
+ "T1_p_touch_given_intro": 0.9117647058823529,
+ "T1_p_touch_given_nointro": 0.8356643356643356,
+ "T1_OR": 2.03207810320781,
+ "T1_p": 0.18475498777331079,
+ "T1_relact_intro_median": 1.55,
+ "T1_relact_nointro_median": 1.0,
+ "T1_relact_diff": 0.18633639088184495,
+ "T1_relact_perm_p": 0.6680663867226555,
+ "T1_n_intro": 34,
+ "T3_mean_rank": 2.8088235294117645,
+ "T3_n": 34,
+ "T3_null_mean": 3.000155882352941,
+ "T3_p": 0.22895420915816836,
+ "T2_n_transitions": 49,
+ "T2_n_disappear": 34,
+ "T2_table": [
+  [
+   15,
+   19
+  ],
+  [
+   5,
+   10
+  ]
+ ],
+ "T2_OR": 1.5789473684210527,
+ "T2_p": 0.35025396534429737,
+ "T2_p_fix_given_disappear": 0.4411764705882353,
+ "T2_p_fix_given_persist": 0.3333333333333333,
+ "T2_p_change_given_disappear": 0.7941176470588235,
+ "T2_p_change_given_persist": 0.6
+}

@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and the RANalyzer dataset."
+title: "RANalyzer-SH: Multivariate anomaly categorization and operator triage guidance for software-driven 5G Open RAN (code)"
+authors:
+  - family-names: Selim
+    given-names: Mohamed Y.
+    affiliation: "Department of Electrical and Computer Engineering, Iowa State University"
+repository-code: "https://github.com/mys2002/ranalyzer-sh"
+license: MIT
+version: "1.0.0"
+keywords:
+  - O-RAN
+  - software regression
+  - anomaly detection
+  - weak supervision
+  - self-healing
+references:
+  - type: conference-paper
+    title: "RANalyzer: Automated Continuous RAN Software Evaluation and Regression Analysis"
+    authors:
+      - family-names: Shirkhani
+        given-names: R.
+      - family-names: Prasad
+        given-names: R.
+      - family-names: Bonati
+        given-names: L.
+      - family-names: Melodia
+        given-names: T.
+      - family-names: Polese
+        given-names: M.
+    conference:
+      name: "IEEE International Conference on Network Softwarization (NetSoft)"
+    year: 2026
