@@ -6,7 +6,7 @@ Code for the paper
 
 The code reproduces every number, table, and figure of the paper from the public [RANalyzer dataset](https://github.com/wineslab/RANalyzer-Dataset) of over-the-air (OTA) tests of OpenAirInterface (OAI) releases.
 
-RANalyzer-SH is an **offline** pipeline with three stages:
+RANalyzer-SH is an offline pipeline with three stages:
 
 1. **Detection.** An autoencoder scores a 66-dimensional hybrid residual-deviation signature: environment-model residuals for four end-to-end KPIs plus normal-operation deviations for 62 protocol and transport counters.
 2. **Categorization.** A classifier trained on rule-generated (weak) labels assigns each alert one of six protocol-layer categories. The categories are hypotheses for triage, not verified diagnoses.
@@ -32,7 +32,7 @@ cd ranalyzer-sh
 bash scripts/fetch_data.sh                  # -> MATLAB/data/processed-dataset.csv (checksum verified)
 ```
 
-**MATLAB pipeline** (about 5 minutes on a standard workstation). It needs the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox.
+**MATLAB pipeline**. It needs the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox.
 
 ```matlab
 cd MATLAB
