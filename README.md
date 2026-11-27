@@ -1,82 +1,81 @@
-# RANalyzer-SH: multivariate anomaly categorization and operator triage guidance for software-driven 5G Open RAN
+# RANalyzer-SH
 
-Code for the paper
+Code for the paper:
 
-> M. Y. Selim, "Toward Self-Healing 5G Open RAN: Multivariate Anomaly Categorization and Operator Triage Guidance," submitted to *IEEE Transactions on Network and Service Management.
+> M. Y. Selim, "Toward Self-Healing 5G Open RAN: Multivariate Anomaly Categorization and Operator Triage Guidance," submitted to *IEEE Transactions on Network and Service Management*.
 
-The code reproduces every number, table, and figure of the paper from the public [RANalyzer dataset](https://github.com/wineslab/RANalyzer-Dataset) of over-the-air (OTA) tests of OpenAirInterface (OAI) releases.
+The code produces the tables and figures of the paper from the public [RANalyzer dataset](https://github.com/wineslab/RANalyzer-Dataset) of over-the-air tests of OpenAirInterface (OAI) releases.
 
-RANalyzer-SH is an offline pipeline with three stages:
+The pipeline runs offline in three stages:
 
-1. **Detection.** An autoencoder scores a 66-dimensional hybrid residual-deviation signature: environment-model residuals for four end-to-end KPIs plus normal-operation deviations for 62 protocol and transport counters.
-2. **Categorization.** A classifier trained on rule-generated (weak) labels assigns each alert one of six protocol-layer categories. The categories are hypotheses for triage, not verified diagnoses.
-3. **Triage guidance.** A lookup maps the category to a class of candidate actions and a suggested check, for operator review. Nothing is executed.
+1. **Detection.** An autoencoder scores a 66-dimensional signature: residuals of an environment model for four end-to-end KPIs, plus deviations from normal operation for 62 protocol and transport counters.
+2. **Categorization.** A classifier trained on rule-generated (weak) labels assigns each alert to one of six protocol-layer categories. These are hypotheses for triage, not verified diagnoses.
+3. **Triage guidance.** A lookup maps each category to candidate actions and a suggested check. Nothing is executed.
 
-## Repository layout
+## Layout
 
 | Path | Content |
 |---|---|
-| `MATLAB/` | The pipeline that produced the paper's results (MATLAB R2024a). Entry point: `main_self_healing.m`. See [`MATLAB/README.md`](MATLAB/README.md). |
-| `python/` | Python companion analyses added in the revision. They re-implement the preprocessing and weak-label rules, verify them against MATLAB, and compute the release-ordered diagnosis, alert characterization, per-class intervals, developer-record comparison, and Fig. 2. |
-| `data/matlab_outputs.npz` | Compact export (2.7 MB) of the MATLAB outputs that the Python analyses use. With it, the Python analyses run without MATLAB. See [`data/README.md`](data/README.md). |
-| `expected/` | Reference outputs: `paper_values.txt` (MATLAB), `results_py/*.json` and `oai_interval_layer_changes.csv` (Python), and `figures/`. |
-| `expert_annotation/` | Template and protocol for a blinded expert annotation of the alerts. See [`expert_annotation/README.md`](expert_annotation/README.md). |
-| `docs/weak_labels.md` | Exact specification of the derived features and the weak-label rules (Algorithm 2 and Table III of the paper). |
+| `MATLAB/` | Main pipeline (MATLAB R2024a). Entry point is `main_self_healing.m`. See `MATLAB/README.md`. |
+| `python/` | Python analyses added in the revision: a port of the preprocessing and weak-label rules (checked against MATLAB), release-ordered diagnosis, alert characterization, confidence intervals, comparison with the OAI developer record, and Fig. 2. |
+| `data/matlab_outputs.npz` | Export (2.7 MB) of the MATLAB outputs used by the Python code, so the Python part runs without MATLAB. See `data/README.md`. |
+| `expected/` | Reference outputs: `paper_values.txt`, `results_py/`, `oai_interval_layer_changes.csv`, `figures/`. |
+| `expert_annotation/` | Template and protocol for the blinded expert annotation. See `expert_annotation/README.md`. |
+| `docs/weak_labels.md` | The derived features and weak-label rules (Algorithm 2, Table III). |
 | `scripts/fetch_data.sh` | Downloads the dataset at the pinned commit and checks its SHA-256. |
 
-## Quick start
+## Running
 
 ```bash
 git clone https://github.com/mys2002/ranalyzer-sh.git
 cd ranalyzer-sh
-bash scripts/fetch_data.sh                  # -> MATLAB/data/processed-dataset.csv (checksum verified)
+bash scripts/fetch_data.sh        # -> MATLAB/data/processed-dataset.csv
 ```
 
-**MATLAB pipeline**. It needs the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox.
+**MATLAB** (needs the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox):
 
 ```matlab
 cd MATLAB
-main_self_healing          % writes results/, figures/, and results/paper_values.txt
+main_self_healing                 % writes results/, figures/, results/paper_values.txt
 ```
 
 Compare `MATLAB/results/paper_values.txt` with `expected/paper_values.txt`.
 
-**Python companion analyses** (about 1 minute). They need Python 3.11 or later; the paper used Python 3.13 with scikit-learn 1.9.
+**Python** (Python 3.11+, about a minute; the paper used 3.13 with scikit-learn 1.9):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r python/requirements.txt
-# optional, for the developer-record comparison (Section VI-F): a blobless clone of OAI (~40 MB)
+# optional, for the developer-record comparison (Sec. VI-F): blobless OAI clone, ~40 MB
 git clone --filter=blob:none --bare https://github.com/OPENAIRINTERFACE/openairinterface5g.git oai.git
 export OAI_GIT=$PWD/oai.git
-cd python && bash run_all.sh               # ends with REPRODUCED when outputs match expected/
+cd python && bash run_all.sh      # prints REPRODUCED if outputs match expected/
 ```
 
-`run_all.sh` reads the MATLAB results if `MATLAB/results/workspace_full.mat` exists. Otherwise it reads `data/matlab_outputs.npz`. After a fresh MATLAB run, `python3 python/export_matlab_outputs.py` regenerates the export.
+`run_all.sh` uses `MATLAB/results/workspace_full.mat` if it exists and `data/matlab_outputs.npz` otherwise. After a new MATLAB run, `python3 python/export_matlab_outputs.py` regenerates the export.
 
-## Where each result comes from
+## Where results come from
 
-| Paper item | Produced by |
+| Paper item | Code |
 |---|---|
-| Detection, categorization, injection, exogenous ablation, longitudinal dynamics (Tables V-VII, Figs. 1, 3, 4) | `MATLAB/main_self_healing.m`. Values are printed to `results/paper_values.txt`. |
-| Weak labels (Algorithm 2, Table III) | `MATLAB/feature_engineering.m`, `MATLAB/fault_diagnosis.m`; re-implemented in `python/common.py` |
-| Verification of the Python re-implementation (Section V-I) | `python/verify_port.py` |
-| Alert budgets and the 51 multivariate-only alerts (Section VI-B) | `python/alerts_and_ci.py` |
-| Wilson intervals (Table VII), classifier-rule disagreements (Section VI-C) | `python/alerts_and_ci.py` |
-| Release-ordered breakdown and its causes (Section VI-E, Table VIII) | MATLAB step 14 (`temporal_holdout_eval.m`) + `python/temporal_diagnosis.py` |
-| Fig. 2 (agreement matrices) | `python/make_fig_confusion.py` |
-| Comparison with the OAI developer record (Section VI-F) | `python/code_change_evidence.py` (keyword variant: `python/code_change_keywords.py`) |
-| Expert-documented regression of release `a3b9db2` (Section VI-F) | `python/case_a3b9db2.py` |
+| Detection, categorization, injection, exogenous ablation, longitudinal dynamics (Tables V-VII, Figs. 1, 3, 4) | `MATLAB/main_self_healing.m` |
+| Weak labels (Algorithm 2, Table III) | `MATLAB/feature_engineering.m`, `MATLAB/fault_diagnosis.m`; Python port in `python/common.py` |
+| Check of the Python port (Sec. V-I) | `python/verify_port.py` |
+| Alert budgets, 51 multivariate-only alerts (Sec. VI-B) | `python/alerts_and_ci.py` |
+| Wilson intervals (Table VII), classifier-rule disagreements (Sec. VI-C) | `python/alerts_and_ci.py` |
+| Release-ordered breakdown (Sec. VI-E, Table VIII) | `MATLAB/temporal_holdout_eval.m` (step 14), `python/temporal_diagnosis.py` |
+| Fig. 2 | `python/make_fig_confusion.py` |
+| OAI developer-record comparison (Sec. VI-F) | `python/code_change_evidence.py` (keyword variant: `python/code_change_keywords.py`) |
+| Regression in release `a3b9db2` (Sec. VI-F) | `python/case_a3b9db2.py` |
 
-## Reproducibility notes
+## Notes
 
-- **Data.** The pipeline uses `processed-dataset.csv` from wineslab/RANalyzer-Dataset, commit `32253c890fd05761c7fa205428c2571554f8bd6c`, SHA-256 `39285b531ff24612afba1057c54610e5df130b498eb24e8966fe3e4ee3f7069a` (8,611 tests, 65 releases, CC-BY-4.0). It is downloaded, not redistributed.
-- **Splits.** The stratified split uses MATLAB `cvpartition` (30% hold-out, then 50/50, stratified by the degradation label), with seed 42 (`rng(42,'twister')`). The release-ordered split orders releases by their first test in the time-stamped `log_id`: releases 1-39 are training, 40-47 validation, and 48-65 test.
-- **Leakage control.** Every baseline and normalization statistic is fit on the training partition, with three exceptions computed over the whole dataset: the imputation medians, the PRB median in domain rule (c), and the 100-tree labeling forest, which defines the labels themselves.
-- **Caches.** `main_self_healing.m` runs the release-ordered evaluation last (step 14), which overwrites `results/{residuals,anomaly_detection,fault_diagnosis,evaluation_metrics}.mat` with their release-ordered versions. The stratified results are in `results/workspace_full.mat`. The Python loaders rely on this behavior.
-- **Classifier fallback.** If `fitcecoc` fails, `fault_diagnosis.m` falls back to a 100-tree random forest. This happens only in the release-ordered run, whose training set lacks two of the six categories. The paper reports this, and `python/temporal_diagnosis.py` also re-runs the intended cost-sensitive SVM (Python port in `python/svm_port.py`).
-- **Determinism.** Seeds are fixed throughout. The Python port of the SVM approximates MATLAB's automatic kernel scale, so it reproduces the stratified macro-F1 to within about 0.01 (0.640 vs. 0.628), not exactly.
+- **Data.** `processed-dataset.csv` from wineslab/RANalyzer-Dataset at commit `32253c890fd05761c7fa205428c2571554f8bd6c` (SHA-256 `39285b531ff24612afba1057c54610e5df130b498eb24e8966fe3e4ee3f7069a`; 8,611 tests, 65 releases, CC-BY-4.0). It is downloaded, not redistributed.
+- **Splits.** The stratified split uses `cvpartition` (30% hold-out, then 50/50, stratified by the degradation label) with `rng(42,'twister')`. The release-ordered split sorts releases by their first test in `log_id`: 1-39 train, 40-47 validation, 48-65 test.
+- **Leakage.** Baselines and normalization statistics are fit on the training partition only. Three things are computed on the full dataset: the imputation medians, the PRB median in rule (c), and the 100-tree forest that defines the labels.
+- **Result files.** Step 14 of `main_self_healing.m` (release-ordered evaluation) overwrites `results/{residuals,anomaly_detection,fault_diagnosis,evaluation_metrics}.mat` with the release-ordered versions. The stratified results are kept in `results/workspace_full.mat`, and the Python loaders expect this.
+- **Classifier fallback.** In the release-ordered run the training set lacks two of the six categories, `fitcecoc` fails, and `fault_diagnosis.m` falls back to a 100-tree random forest (reported in the paper). `python/temporal_diagnosis.py` also re-runs the intended cost-sensitive SVM using `python/svm_port.py`. That port approximates MATLAB's automatic kernel scale, so the stratified macro-F1 differs slightly (0.640 vs. 0.628).
 
 ## License and citation
 
-Code: MIT (see `LICENSE`). The RANalyzer dataset is distributed by its authors under CC-BY-4.0; please also cite R. Shirkhani et al., "RANalyzer: Automated Continuous RAN Software Evaluation and Regression Analysis," IEEE NetSoft 2026. Citation metadata for this code is in `CITATION.cff` and will be updated with the publication details.
+Code is MIT (see `LICENSE`). The dataset is distributed by its authors under CC-BY-4.0; please also cite R. Shirkhani et al., "RANalyzer: Automated Continuous RAN Software Evaluation and Regression Analysis," IEEE NetSoft 2026. Citation metadata for this code is in `CITATION.cff` and will be updated once the paper is published.
