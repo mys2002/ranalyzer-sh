@@ -64,6 +64,7 @@ cd python && bash run_all.sh      # prints REPRODUCED if outputs match expected/
 | Alert budgets, 51 multivariate-only alerts (Sec. VI-B) | `python/alerts_and_ci.py` |
 | Wilson intervals (Table VII), classifier-rule disagreements (Sec. VI-C) | `python/alerts_and_ci.py` |
 | Release-ordered breakdown (Sec. VI-E, Table VIII) | `MATLAB/temporal_holdout_eval.m` (step 14), `python/temporal_diagnosis.py` |
+| Imputation medians fit on the training data only (Secs. V-D, VI-E) | `python/imputation_sensitivity.py` |
 | Fig. 2 | `python/make_fig_confusion.py` |
 | OAI developer-record comparison (Sec. VI-F) | `python/code_change_evidence.py` (keyword variant: `python/code_change_keywords.py`) |
 | Regression in release `a3b9db2` (Sec. VI-F) | `python/case_a3b9db2.py` |
@@ -72,7 +73,7 @@ cd python && bash run_all.sh      # prints REPRODUCED if outputs match expected/
 
 - **Data.** `processed-dataset.csv` from wineslab/RANalyzer-Dataset at commit `32253c890fd05761c7fa205428c2571554f8bd6c` (SHA-256 `39285b531ff24612afba1057c54610e5df130b498eb24e8966fe3e4ee3f7069a`; 8,611 tests, 65 releases, CC-BY-4.0). It is downloaded, not redistributed.
 - **Splits.** The stratified split uses `cvpartition` (30% hold-out, then 50/50, stratified by the degradation label) with `rng(42,'twister')`. The release-ordered split sorts releases by their first test in `log_id`: 1-39 train, 40-47 validation, 48-65 test.
-- **Leakage.** Baselines and normalization statistics are fit on the training partition only. Three things are computed on the full dataset: the imputation medians, the PRB median in rule (c), and the 100-tree forest that defines the labels.
+- **Leakage.** Baselines and normalization statistics are fit on the training partition only. Three things are computed on the full dataset: the imputation medians, the PRB median in rule (c), and the 100-tree forest that defines the labels. `python/imputation_sensitivity.py` recomputes the imputation medians on the training partition only and re-runs the steps the Python code reproduces (weak labels and the Python categorizer); the MATLAB pipeline uses full-dataset medians.
 - **Result files.** Step 14 of `main_self_healing.m` (release-ordered evaluation) overwrites `results/{residuals,anomaly_detection,fault_diagnosis,evaluation_metrics}.mat` with the release-ordered versions. The stratified results are kept in `results/workspace_full.mat`, and the Python loaders expect this.
 - **Classifier fallback.** In the release-ordered run the training set lacks two of the six categories, `fitcecoc` fails, and `fault_diagnosis.m` falls back to a 100-tree random forest (reported in the paper). `python/temporal_diagnosis.py` also re-runs the intended cost-sensitive SVM using `python/svm_port.py`. That port approximates MATLAB's automatic kernel scale, so the stratified macro-F1 differs slightly (0.640 vs. 0.628).
 
