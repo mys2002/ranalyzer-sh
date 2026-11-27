@@ -52,15 +52,20 @@ def _ratio(num, den):
     return out
 
 
-def load_table(csv=CSV):
-    """CSV -> imputed table with the derived rates of feature_engineering.m."""
+def load_table(csv=CSV, fit_mask=None):
+    """CSV -> imputed table with the derived rates of feature_engineering.m.
+
+    Missing values are replaced by column medians. By default (as in load_and_preprocess.m) the
+    medians are computed over the whole dataset; with fit_mask they are computed over the rows
+    in fit_mask only (e.g., the training partition) and applied to all rows."""
     T = pd.read_csv(csv)
     for c in T.columns:
         if c in ID_COLS:
             continue
         v = pd.to_numeric(T[c], errors="coerce").astype(float)
         v[np.isinf(v)] = np.nan
-        med = np.nanmedian(v.values) if np.isfinite(v.values).any() else 0.0
+        ref = v.values if fit_mask is None else v.values[fit_mask]
+        med = np.nanmedian(ref) if np.isfinite(ref).any() else 0.0
         T[c] = v.fillna(med)
     d = T
     d["dl_harq_retx_ratio"] = _ratio(d.dlsch_round_1 + d.dlsch_round_2 + d.dlsch_round_3,
