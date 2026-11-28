@@ -1,6 +1,6 @@
 # MATLAB pipeline
 
-This is the code that produced the results of the paper (MATLAB R2024a with the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox). Some module headers still carry working titles from development; the code is unchanged from the version that produced the paper's numbers.
+This is the code that produced the results of the paper (MATLAB R2024a with the Statistics and Machine Learning Toolbox and the Deep Learning Toolbox). Some module headers still carry working titles from development; the code is unchanged from the version that produced the paper's numbers, except that an unused step in `load_and_preprocess.m`, which built a z-scored copy of the table with full-dataset statistics, was removed. No reported number depends on it: every z-score used downstream is fitted on the training partition.
 
 ## Run
 

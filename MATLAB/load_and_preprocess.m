@@ -21,7 +21,6 @@ function data = load_and_preprocess(csvPath)
 %   data = LOAD_AND_PREPROCESS(csvPath) returns a struct with fields:
 %     .raw            — Original table as loaded
 %     .T              — Cleaned and processed table
-%     .T_norm         — Z-score normalized numeric table
 %     .feature_groups — Struct of column-name cell arrays per category
 %     .degradation    — Logical vector (true = degraded)
 %     .rho            — Residual ratio vector
@@ -164,27 +163,15 @@ function data = load_and_preprocess(csvPath)
     end
 
     %% ---------------------------------------------------------------
-    %  5. Z-score normalize numeric features
+    %  5. Numeric feature list (no normalization here)
     %  ---------------------------------------------------------------
-    fprintf('[4/6] Z-score normalizing numeric features\n');
-
-    % Identify all numeric columns excluding identifiers
+    % Z-score normalization is NOT done on the full dataset. Every z-score
+    % used downstream (signature in compute_residuals.m, category scores in
+    % fault_diagnosis.m, autoencoder input in anomaly_detection.m) uses means
+    % and standard deviations estimated on the training partition only and
+    % applied unchanged to validation and test rows.
     identifierCols = intersectCols(T, {'log_id', 'protocol_stack', 'git_hash', 'flow_type'});
     numericForNorm = setdiff(numericColNames, identifierCols);
-
-    T_norm = T;
-    normParams = struct();
-    for i = 1:numel(numericForNorm)
-        col = numericForNorm{i};
-        mu = mean(T.(col), 'omitnan');
-        sigma = std(T.(col), 0, 'omitnan');
-        if sigma < eps
-            sigma = 1;  % Avoid division by zero for constant columns
-        end
-        T_norm.(col) = (T.(col) - mu) / sigma;
-        normParams.(matlab.lang.makeValidName(col)) = struct('mu', mu, 'sigma', sigma);
-    end
-    fprintf('       Normalized %d numeric features\n', numel(numericForNorm));
 
     %% ---------------------------------------------------------------
     %  6. Generate degradation labels via environmental baseline
@@ -245,9 +232,7 @@ function data = load_and_preprocess(csvPath)
     fprintf('[6/6] Assembling output struct\n');
 
     data.T = T;
-    data.T_norm = T_norm;
     data.numericCols = numericForNorm;
-    data.normParams = normParams;
     data.degradation = degradation;
     data.rho = rho;
     data.expected_eff = y_expected;
