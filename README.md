@@ -8,7 +8,7 @@ The code produces the tables and figures of the paper from the public [RANalyzer
 
 The pipeline runs offline in three stages:
 
-1. **Detection.** An autoencoder scores a 66-dimensional signature: residuals of an environment model for four end-to-end KPIs, plus deviations from normal operation for 62 protocol and transport counters.
+1. **Detection.** An autoencoder scores a 66-dimensional signature: residuals of an environment model for four environment-sensitive KPIs (throughput efficiency, jitter, packet loss, and first-round HARQ retransmissions), plus deviations from normal operation for 62 protocol and transport counters.
 2. **Categorization.** A classifier trained on rule-generated (weak) labels assigns each alert to one of six protocol-layer categories. These are hypotheses for triage, not verified diagnoses.
 3. **Triage guidance.** A lookup maps each category to candidate actions and a suggested check. Nothing is executed.
 
